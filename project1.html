@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RailConnect App</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+body { background:#f4f6f9; }
+.page { display:none; }
+.active-page { display:block; }
+.hero {
+  height:100vh;
+  background: url('https://images.unsplash.com/photo-1474487548417-781cb71495f3') no-repeat center center/cover;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  color:white;
+  margin-top: -3.5%;
+}
+
+.hero::before {
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.6);
+}
+.active-page {
+    display: block;
+    padding-top: 6%;
+}
+
+.hero .container {
+  position:relative;
+  z-index:2;
+}
+.navbar {
+  transition: all 0.4s ease;
+  background: black;
+  backdrop-filter: blur(6px);
+  margin-bottom: 50px;
+}
+
+.navbar.scrolled {
+  background: #0d6efd;
+}
+
+.navbar .nav-link {
+  color: #fff !important;
+  font-weight: 500;
+}
+
+.navbar .nav-link:hover {
+  color: #ffc107 !important;
+}
+.search-overlay {
+  display: none;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  padding: 25px;
+  border-radius: 15px;
+  animation: fadeSlide 0.4s ease;
+}
+
+@keyframes fadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+footer {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container-fluid">
+<a class="navbar-brand" href="#" onclick="showPage('home')">🚆 RailConnect</a>
+
+<button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
+<span class="navbar-toggler-icon"></span>
+</button>
+
+<div class="collapse navbar-collapse" id="nav">
+<ul class="navbar-nav ms-auto">
+<li class="nav-item"><a class="nav-link" href="#" onclick="showPage('home')">Home</a></li>
+<li class="nav-item"><a class="nav-link" href="#" onclick="showPage('pnr')">PNR Status</a></li>
+<li class="nav-item"><a class="nav-link" href="#" onclick="showPage('login')">Login</a></li>
+<li class="nav-item"><a class="nav-link" href="#" onclick="showPage('contact')">Contact</a></li>
+</ul>
+</div>
+</div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="home" class="page active-page">
+
+<section class="hero">
+  <div class="container text-center">
+
+    <h1 class="display-3 fw-bold">Book Train Tickets Easily</h1>
+    <p class="lead mb-4">Fast • Secure • Reliable Railway Booking Platform</p>
+
+    <button class="btn btn-warning btn-lg mb-4" onclick="showSearch()">
+      Search Trains Now
+    </button>
+
+    <!-- SEARCH  -->
+    <div id="searchSection" class="search-overlay">
+      <form onsubmit="searchTrains(); return false;">
+        <div class="row g-3 justify-content-center">
+
+          <div class="col-md-3">
+            <input id="fromInput" class="form-control" placeholder="From (Delhi)" required>
+          </div>
+
+          <div class="col-md-3">
+            <input id="toInput" class="form-control" placeholder="To (Mumbai)" required>
+          </div>
+
+          <div class="col-md-3">
+            <input id="dateInput" type="date" class="form-control" required>
+          </div>
+
+          <div class="col-md-2">
+            <button class="btn btn-primary w-100">Search</button>
+          </div>
+
+        </div>
+      </form>
+    </div>
+
+  </div>
+</section>
+
+</div>
+</div>
+
+ <!-- TRAINS PAGE -->
+<div id="trains" class="page container my-5">
+  <h2 class="mb-4">Available Trains</h2>
+
+  <!-- Dynamic Train List -->
+  <div id="trainList"></div>
+
+  <button type="button"
+          class="btn btn-outline-secondary"
+          onclick="showPage('home')">
+    ← Back
+  </button>
+</div>
+
+
+<!-- SEAT AVAILABILITY -->
+<div id="availability" class="page container my-5">
+<h2>Seat Availability</h2>
+<table class="table table-bordered mt-3">
+<thead class="table-primary">
+<tr><th>Class</th><th>Status</th><th>Price</th><th></th></tr>
+</thead>
+<tbody>
+<tr>
+<td>Sleeper</td>
+<td><span class="badge bg-success">Available</span></td>
+<td>₹500</td>
+<td><button class="btn btn-primary btn-sm" onclick="showPage('booking')">Book</button></td>
+</tr>
+<tr>
+<td>AC 3 Tier</td>
+<td><span class="badge bg-warning">RAC</span></td>
+<td>₹1200</td>
+<td><button class="btn btn-primary btn-sm" onclick="showPage('booking')">Book</button></td>
+</tr>
+<tr>
+<td>AC 1 Tier</td>
+<td><span class="badge bg-warning">RAC</span></td>
+<td>₹1800</td>
+<td><button class="btn btn-primary btn-sm" onclick="showPage('booking')">Book</button></td>
+</tr>
+<tr>
+<td>AC 2 Tier</td>
+<td><span class="badge bg-warning">RAC</span></td>
+<td>₹1600</td>
+<td><button class="btn btn-primary btn-sm" onclick="showPage('booking')">Book</button></td>
+</tr>
+</tbody>
+</table>
+
+  <button type="button"
+          class="btn btn-outline-secondary"
+          onclick="showPage('trains')">
+    ← Back
+  </button></div>
+
+<!-- BOOKING PAGE -->
+<div id="booking" class="page container my-5">
+<h2>Passenger Details</h2>
+<form onsubmit="showPage('ticket'); return false;">
+<div class="col-lg-12 g-3">
+<div class="row-md-6">
+<input class="form-control" placeholder="Full Name" required>
+</div>
+<div class="row-md-3">
+<input type="number" class="form-control" placeholder="Age" required>
+</div>
+<div class="row-md-3">
+<select class="form-select">
+<option>Male</option>
+<option>Female</option>
+</select>
+</div>
+</div>
+<div class="d-flex justify-content-between align-items-center mt-4">
+
+  <button type="button"
+          class="btn btn-outline-secondary"
+          onclick="showPage('availability')">
+    ← Back
+  </button>
+
+  <button type="submit"
+          class="btn btn-success px-4">
+    Confirm Booking →
+  </button>
+
+</div>
+
+</form>
+</div>
+
+<!-- TICKET PAGE -->
+<div id="ticket" class="page container my-5">
+<div class="card shadow p-4">
+<h3>🎫 E-Ticket</h3>
+<p><strong>Train:</strong> Rajdhani Express</p>
+<p><strong>PNR:</strong> 9876543210</p>
+<p><strong>Status:</strong> Confirmed</p>
+<button class="btn btn-primary" onclick="window.print()">Print Ticket</button>
+</div>
+</div>
+
+<!-- PNR STATUS -->
+<div id="pnr" class="page container my-5">
+<h2>Check PNR Status</h2>
+<form onsubmit="alert('PNR Status: Confirmed'); return false;">
+<input class="form-control my-3" placeholder="Enter PNR Number" required>
+<button class="btn btn-primary">Check Status</button>
+</form>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="login" class="page container my-5">
+<h2>Login</h2>
+<form id="loginForm">
+<input id="loginEmail" type="email" class="form-control mb-3" placeholder="Email" required>
+<input id="loginPassword" type="password" class="form-control mb-3" placeholder="Password" required>
+<button class="btn btn-primary w-100">Login</button>
+<p class="mt-3">
+Don't have account? 
+<a href="#" onclick="showPage('register')">Register</a>
+</p>
+</form>
+</div>
+
+<!-- REGISTER -->
+<div id="register" class="page container my-5">
+<h2>Register</h2>
+<form id="registerForm">
+<input id="regName" class="form-control mb-3" placeholder="Full Name" required>
+<input id="regEmail" type="email" class="form-control mb-3" placeholder="Email" required>
+<input id="regPassword" type="password" class="form-control mb-3" placeholder="Password" required>
+<button class="btn btn-success w-100">Register</button>
+</form>
+</div>
+
+<!-- CONTACT -->
+<div id="contact" class="page container my-5">
+<h2>Contact Us</h2>
+<form>
+<input class="form-control mb-3" placeholder="Name">
+<input class="form-control mb-3" placeholder="Email">
+<textarea class="form-control mb-3" placeholder="Message"></textarea>
+<button class="btn btn-primary">Send</button>
+</form>
+</div>
+
+<footer class="bg-dark text-white text-center p-3 mt-5">
+© 2026 RailConnect
+</footer>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+
+function showPage(pageId){
+  $(".page").removeClass("active-page");
+  $("#" + pageId).addClass("active-page");
+  window.scrollTo(0,0);
+}
+
+function showSearch(){
+  $("#searchSection").show();
+}
+
+
+const trainData = {
+  "delhi-mumbai": [
+    { name: "Rajdhani Express", time: "16h" },
+    { name: "Duronto Express", time: "18h" },
+      { name: "Delhi-Mum Express", time: "11h" },
+    { name: "Valsad Express", time: "15h" },
+      { name: "Bandra Terminas Express", time: "08h" },
+    { name: "Mumbai Special Express", time: "24h" }
+  ],
+  "mumbai-chennai": [
+    { name: "Chennai Express", time: "22h" },
+    { name: "Superfast Express", time: "20h" }
+  ],
+  "delhi-kolkata": [
+    { name: "Howrah Rajdhani", time: "17h" },
+    { name: "Poorva Express", time: "19h" }
+  ],
+   "delhi-Amritsar": [
+    { name: "Pashim Express", time: "14h" },
+    { name: "Chetak Express", time: "16h" },
+        { name: "Amritsar Express", time: "16h" },
+          { name: "Delhi-Mum Express", time: "11h" },
+    { name: "Valsad Express", time: "15h" },
+      { name: "Bandra Terminas Express", time: "08h" },
+    { name: "Mumbai Special Express", time: "24h" }
+
+  ],
+  "mumbai-jaipur": [
+    { name: "Garib Rath Express", time: "18h" },
+    { name: "Luxmi Bai Express", time: "21h" },
+        { name: "Double Decker Express", time: "16h" },
+          { name: "Delhi-Jaipur Express", time: "11h" },
+    { name: "Valsad Express", time: "15h" },
+      { name: "Bandra Terminas Express", time: "08h" },
+    { name: "Rajasthan Special Express", time: "24h" }
+
+  ],
+  "delhi-Jaipur": [
+    { name: "Holi special Rajdhani", time: "11h" },
+    { name: "Poorvanchal Express", time: "12h" }
+  ]
+};
+
+
+function searchTrains(){
+
+  let from = $("#fromInput").val().toLowerCase();
+  let to = $("#toInput").val().toLowerCase();
+  let date = $("#dateInput").val();
+
+  if(!from || !to || !date){
+    alert("Please fill all fields");
+    return;
+  }
+
+  let routeKey = from + "-" + to;
+  let trains = trainData[routeKey];
+
+  $("#trainList").html("");
+
+  if(trains){
+    $.each(trains, function(index, train){
+      $("#trainList").append(`
+        <div class="card mb-3 shadow">
+          <div class="card-body d-flex justify-content-between">
+            <div>
+              <h5>${train.name}</h5>
+              <p>${train.time}</p>
+            </div>
+            <button class="btn btn-success" onclick="showPage('availability')">
+              Check Availability
+            </button>
+          </div>
+        </div>
+      `);
+    });
+  } else {
+    $("#trainList").html(`
+      <div class="alert alert-danger">
+        No trains available.
+      </div>
+    `);
+  }
+
+  showPage("trains");
+}
+
+
+$(function(){
+
+  $("#registerForm").submit(function(e){
+    e.preventDefault();
+
+    let user = {
+      name: $("#regName").val(),
+      email: $("#regEmail").val(),
+      password: $("#regPassword").val()
+    };
+
+    localStorage.setItem("railUser", JSON.stringify(user));
+    alert("Registered Successfully!");
+    showPage("login");
+  });
+
+
+  $("#loginForm").submit(function(e){
+    e.preventDefault();
+
+    let savedUser = JSON.parse(localStorage.getItem("railUser"));
+
+    if(!savedUser){
+      alert("Please register first!");
+      return;
+    }
+
+    if(
+      $("#loginEmail").val() === savedUser.email &&
+      $("#loginPassword").val() === savedUser.password
+    ){
+      alert("Login Successful!");
+      showPage("home");
+    } else {
+      alert("Invalid Credentials!");
+    }
+
+  });
+
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
